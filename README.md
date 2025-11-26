@@ -1,261 +1,710 @@
-# Finding answers to questions in a text document
+# 📚 QuizMate User Guide
 
-Locate relevant passages in a document by asking the Bidirectional Encoder Representations from Transformers (BERT) model a question.
+**Your AI-Powered Study Companion**
 
-## Overview
+Welcome to QuizMate! This comprehensive guide will help you master every feature of your intelligent study assistant powered by BERT AI technology.
 
-This sample app leverages the BERT model to find the answer to a user’s question in a body of text.
-The model accepts text from a document and a question, in natural English, about the document.
-The model responds with the location of a passage within the document text that answers the question.
-For example, given the text, “The quick brown fox jumps over the lethargic dog.”, with the question “Who jumped over the dog?”, the BERT model's predicted answer is, “the quick brown fox”.
+---
 
-The BERT model does not generate new sentences to answer a given question.
-It finds the passage in a document that's most likely to answer the question.
+## 📖 Table of Contents
 
-![Flow diagram showing the information being processed through the BERT model.
-The text of the document, and the text of the question start as raw text, which transitions to "tokenized texts".
-The tokenized text is the input for the BERT model, and its output is labeled as "Answer within document text."](Documentation/bert-overview.png)
+1. [Getting Started](#getting-started)
+2. [Creating Your Account](#creating-your-account)
+3. [Managing Documents](#managing-documents)
+4. [Asking Questions](#asking-questions)
+5. [Creating Flashcards](#creating-flashcards)
+6. [Reviewing Flashcards](#reviewing-flashcards)
+7. [Tracking Your Progress](#tracking-your-progress)
+8. [Earning Badges](#earning-badges)
+9. [Customizing Your Experience](#customizing-your-experience)
+10. [Tips & Best Practices](#tips--best-practices)
+11. [Troubleshooting](#troubleshooting)
 
-The sample leverages the BERT model by:
+---
 
-1. Importing the BERT model’s vocabulary into a dictionary
-2. Breaking up the document and question texts into tokens
-3. Converting the tokens to ID numbers using the vocabulary dictionary
-3. Packing the converted token IDs into the model’s input format
-4. Calling the BERT model’s [prediction(from:)][prediction] method
-5. Locating the answer by analyzing the BERT model’s output
-6. Extracting that answer from the original document text
+## 🚀 Getting Started
 
-## Configure the sample code project
+### What is QuizMate?
 
-Before you run the sample code project in Xcode, use a device with either:
+QuizMate is an intelligent study application that uses advanced BERT (Bidirectional Encoder Representations from Transformers) AI to help you:
 
-- iOS 13 or later
-- macOS 10.15 or later
+- **Extract answers** from your study materials instantly
+- **Create flashcards** automatically from questions and answers
+- **Track your learning progress** with detailed statistics
+- **Earn badges** as you achieve study milestones
+- **Review efficiently** with spaced repetition
 
-## Build the vocabulary
+### System Requirements
 
-The first step to using the BERT model is to import its vocabulary.
-The sample creates a vocabulary dictionary by splitting the vocabulary file into lines, each of which has one token.
+- **iOS/iPadOS**: 14.0 or later
+- **macOS**: 11.0 or later
+- **Storage**: 100 MB minimum
+- **Internet**: Required for initial setup only
 
-The sample's [`loadVocabulary`](x-source-tag://LoadVocabulary) method creates a dictionary entry for each token, and each entry occupies an entire line in the vocabulary text file.
-The function assigns each token's (zero-based) line number as its value. For example, the first token,  `"[PAD]"`, has an ID of `0`, and the 5,001st token, `"knight"`, has an ID of `5000`.
+---
 
-## Split the text into word tokens
+## 👤 Creating Your Account
 
-The BERT model requires you to convert each word into one or more token IDs.
-Before you can use the vocabulary dictionary to find those IDs, you must divide the document's text and the question's text into word tokens.
+### Sign Up
 
-![Flow diagram showing the conversion of raw strings into tokens.
-The example document text, and example question text, each start as a contiguous raw string, and transition to a sequence of tokens.
-Each token is a complete word or a punctuation mark, such as a period or question mark.](Documentation/bert-word-tokens.png)
+1. **Launch QuizMate** on your device
+2. Tap **"Register"** on the welcome screen
+3. Enter your details:
+   - **Full Name**: Your name for personalization
+   - **Email**: Your email address
+   - **Password**: Secure password (min. 8 characters)
+4. Tap **"Create Account"**
+5. You're ready to start learning! 🎉
 
-The sample does this by using an [NLTagger][nltagger], which breaks up a string into word tokens, each of which is a substring of the original.
-The sample's [`wordTokens(from rawString:)`](x-source-tag://WordTokensFromRawString) method adds each word token to an array as the tagger enumerates through them.
+### Sign In
 
-``` swift
-// Store the tokenized substrings into an array.
-var wordTokens = [Substring]()
+1. Open QuizMate
+2. Enter your **email** and **password**
+3. Tap **"Sign In"**
 
-// Use Natural Language's NLTagger to tokenize the input by word.
-let tagger = NLTagger(tagSchemes: [.tokenType])
-tagger.string = rawString
+### Social Sign-In (Coming Soon)
 
-// Find all tokens in the string and append to the array.
-tagger.enumerateTags(in: rawString.startIndex..<rawString.endIndex,
-                     unit: .word,
-                     scheme: .tokenType,
-                     options: [.omitWhitespace]) { (_, range) -> Bool in
-    wordTokens.append(rawString[range])
-    return true
-}
+- Sign in with **Apple**
+- Sign in with **Google**
+- Sign in with **Facebook**
 
-return wordTokens
-```
+---
 
-[View in Source](x-source-tag://WordTokensFromRawString)
+## 📄 Managing Documents
 
-The sample app leverages the tagger to split each string into tokens by using its [enumerateTags(in:unit:scheme:options:using:)][enumerateTags] method with the [.tokenType][tokenType] tagging scheme and the [.word][wordUnit] token unit.
+Documents are the foundation of your study materials in QuizMate.
 
-## Convert word or wordpiece tokens into their IDs
+### Adding a New Document
 
-For speed and efficiency, the BERT model operates on token IDs, which are numbers that represent tokens, rather than operating on the text tokens themselves.
-The sample's [`wordpieceTokens(from wordTokens:)`](x-source-tag://WordpieceTokens) method converts each word token into its ID by looking it up in the vocabulary dictionary.
+#### Method 1: Manual Entry
 
-``` swift
-let subTokenID = BERTVocabulary.tokenID(of: searchTerm)
-```
+1. Tap the **"Documents"** tab
+2. Tap the **"+"** button (top-right)
+3. Enter document details:
+   - **Title**: Name your document (e.g., "Biology Chapter 5")
+   - **Content**: Paste or type your study material
+   - **Source**: Select source type:
+     - 📝 Manual Entry
+     - 📷 Camera Scan
+     - 📁 File Import
+     - 🌐 Web Import
+4. Tap **"Save"**
 
-[View in Source](x-source-tag://WordpieceTokens)
+#### Method 2: Camera Scan
 
-If a word token doesn't exist in the vocabulary, the method looks for subtokens, or *wordpieces*.
-A wordpiece is a component of a larger word token.
-For example, the word *lethargic* isn’t in the vocabulary but its wordpieces, *let*, *har*, and *gic* are.
-Dividing the vocabulary's large words into wordpieces reduces the vocabulary size and makes the BERT model more flexible.
-The model can understand words that aren't explicitly in the vocabulary by combining their wordpieces.
+1. Tap **"Documents"** → **"+"**
+2. Select **"Camera Scan"**
+3. Point camera at your text
+4. Tap capture when text is clear
+5. Review OCR results
+6. Tap **"Save"**
 
-Secondary wordpieces, such as *har* and *gic*, each appear in the vocabulary with two leading pound signs, as `##har` and `##gic`.
+#### Method 3: Import from Files
 
-Continuing the example, the method converts document text into the word and wordpiece token IDs shown in the following figure.
+1. Tap **"Documents"** → **"+"**
+2. Select **"Import File"**
+3. Choose PDF or text file
+4. QuizMate extracts text automatically
+5. Review and tap **"Save"**
 
-![Flow diagram showing the conversion of tokens to token IDs.
-What was once the "lethargic" word token, is now three wordpiece tokens: "let", "har", and "jic".
-Each wordpiece token is highlighted and has its own token ID.](Documentation/bert-word-token-ids.png)
+### Viewing Documents
 
-## Prepare the model input
-The BERT model has two inputs:
+1. Tap **"Documents"** tab
+2. Browse your document list
+3. Tap any document to view:
+   - Full content
+   - Question count
+   - Flashcard count
+   - Last modified date
 
-- `wordIDs` — Accepts the document and question texts
-- `wordTypes` — Tells the BERT model which elements of `wordIDs` are from the document
+### Editing Documents
 
-The sample creates the `wordIDs` array by arranging the token IDs in the following order:
+1. Open a document
+2. Tap **"Edit"** (top-right)
+3. Modify title or content
+4. Tap **"Save"**
 
-1. A *classification start* token ID, which has a value of `101` and appears as `"[CLS]"` in the vocabulary file
-2. The token IDs from the question string
-3. A *separator* token ID, which has a value of `102` and appears as `"[SEP]"` in the vocabulary file
-4. The token IDs from the text string
-5. Another separator token ID
-6. One or more *padding* token IDs for the remaining, unused elements, which have a value of `0` and appear as `"[PAD]"` in the vocabulary file
+### Organizing Documents
 
-``` swift
-// Start the wordID array with the `classification start` token.
-var wordIDs = [BERTVocabulary.classifyStartTokenID]
+#### Mark as Favorite
 
-// Add the question tokens and a separator.
-wordIDs += question.tokenIDs
-wordIDs += [BERTVocabulary.separatorTokenID]
+1. Open a document
+2. Tap the **⭐ Star icon**
+3. Document moves to "Favorites" section
 
-// Add the document tokens and a separator.
-wordIDs += document.tokenIDs
-wordIDs += [BERTVocabulary.separatorTokenID]
+#### Filter & Search
 
-// Fill the remaining token slots with padding tokens.
-let tokenIDPadding = BERTInput.maxTokens - wordIDs.count
-wordIDs += Array(repeating: BERTVocabulary.paddingTokenID, count: tokenIDPadding)
-```
+- **Search bar**: Type keywords to find documents
+- **Filter by**:
+  - All Documents
+  - Favorites ⭐
+  - Recent
+  - Most Questions
+  - Most Flashcards
 
-[View in Source](x-source-tag://BERTInputInitializer)
+### Deleting Documents
 
-Next, the sample prepares the `wordTypes` input by creating an array of the same length, where all the elements that correspond to the document text are `1` and all others are `0`.
+1. Swipe left on a document
+2. Tap **"Delete"**
+3. Confirm deletion
 
-``` swift
-// Set all of the token types before the document to 0.
-var wordTypes = Array(repeating: 0, count: documentOffset)
+**⚠️ Warning**: Deleting a document also removes all associated questions and flashcards.
 
-// Set all of the document token types to 1.
-wordTypes += Array(repeating: 1, count: document.tokens.count)
+---
 
-// Set the remaining token types to 0.
-let tokenTypePadding = BERTInput.maxTokens - wordTypes.count
-wordTypes += Array(repeating: 0, count: tokenTypePadding)
-```
+## ❓ Asking Questions
 
-[View in Source](x-source-tag://BERTInputInitializer)
+QuizMate's AI-powered question answering is the core feature that makes studying efficient.
 
-Continuing the example, the sample arranges the two input arrays with the values shown in the figure below.
+### How to Ask a Question
 
-![Layout diagram showing the arrangement of the two input arrays for the BERT model, as vertical columns, alongside a third reference column.
-The columns are aligned with each other.
-The reference column shows the token text in order of the input described above, beginning with the “classification start" token, then the question text tokens, followed by a separator token, the document text tokens, and another separator token, and ending with padding tokens.
-The "word IDs" input column shows the ID numbers of the tokens from the reference column.
-The "word types" input column shows a value of 1.0 for all of the document tokens and a value of zero .0 for all other tokens.](Documentation/bert-inputs.png)
+1. **Open a document**
+2. Tap **"Ask Question"** button
+3. Type your question in the text field
+4. Tap **"Get Answer"**
+5. QuizMate's BERT AI analyzes the document and provides an answer instantly!
 
-Next, the sample creates an [`MLMultiArray`][mlMultiArray] for each input and copies the contents from the arrays, which it uses to create a `BERTQAFP16Input` feature provider.
+### Question Examples
 
-- Note: The BERT model in this sample requires a one-dimensional [`MLMultiArray`][mlMultiArray] input with 384 elements.
-Models from other sources may have different inputs or shapes.
+#### Good Questions:
+- ✅ "What is photosynthesis?"
+- ✅ "When did World War II end?"
+- ✅ "How does DNA replication work?"
+- ✅ "Who invented the telephone?"
+- ✅ "What are the three types of rocks?"
 
-``` swift
-// Create the MLMultiArray instances.
-let tokenIDMultiArray = try? MLMultiArray(wordIDs)
-let wordTypesMultiArray = try? MLMultiArray(wordTypes)
+#### Tips for Better Results:
+- Be **specific** and **clear**
+- Use **complete questions** (Who, What, When, Where, Why, How)
+- Keep questions **focused** on one topic
+- Ensure the answer is **in the document**
 
-// Unwrap the MLMultiArray optionals.
-guard let tokenIDInput = tokenIDMultiArray else {
-    fatalError("Couldn't create wordID MLMultiArray input")
-}
+### Understanding Answers
 
-guard let tokenTypeInput = wordTypesMultiArray else {
-    fatalError("Couldn't create wordType MLMultiArray input")
-}
+QuizMate provides:
+- **Direct answer** extracted from your document
+- **Confidence score** (how certain the AI is)
+- **Source location** (where in the document)
+- **Context** (surrounding text)
 
-// Create the BERT input MLFeatureProvider.
-let modelInput = BERTQAFP16Input(wordIDs: tokenIDInput,
-                                 wordTypes: tokenTypeInput)
-```
+### Saving Questions
 
+After getting an answer:
+1. Review the answer
+2. Tap **"Create Flashcard"** to save for review
+3. Or tap **"Ask Another"** to continue
 
-[View in Source](x-source-tag://BERTInputInitializer)
+---
 
-## Make a prediction
+## 🎴 Creating Flashcards
 
-You use the BERT model to predict where to find an answer to the question in the document text, by giving the model your input feature provider with the input [`MLMultiArray`][mlMultiArray] instances.
-The sample then calls the model's [prediction(from:)][prediction] method in the app's [`findAnswer(for question: in document:)`](x-source-tag://FindAnswerForQuestionInDocument) method.
+Flashcards help you memorize and review important information.
 
-``` swift
-guard let prediction = try? bertModel.prediction(input: modelInput) else {
-    return "The BERT model is unable to make a prediction."
-}
-```
+### Auto-Create from Questions
 
-[View in Source](x-source-tag://FindAnswerForQuestionInDocument)
+**Easiest Method:**
 
-## Find the answer
+1. Ask a question in any document
+2. Get an answer from QuizMate
+3. Tap **"Create Flashcard"**
+4. Flashcard is automatically created with:
+   - **Front**: Your question
+   - **Back**: The AI's answer
 
-You locate the answer to the question by analyzing the output from the BERT model.
-The model produces two outputs, `startLogits` and `endLogits`.
-Each *logit* is a raw confidence score of where the BERT model predicts the beginning and the end of an answer is.
+### Manual Flashcard Creation
 
-![Layout diagram showing the arrangement of the two output arrays from the BERT model shown as vertical columns.
-Both columns, named "start logits output"  and "end logits output" have floating point values for each input token ID ranging from negative 8.72 to 6.08, and negative 9.45 to 7.53, respectively.
-A third column shows the original document text tokens with the first four words, "the quick brown fox", highlighted blue and labeled as "answer".
-The highest start logit value corresponds to the "the" token, and the highest end logit value corresponds to the "fox" token.](Documentation/bert-logits.png)
+1. Tap **"Flashcards"** tab
+2. Tap **"+"** button
+3. Select a document
+4. Enter:
+   - **Question** (front of card)
+   - **Answer** (back of card)
+5. Tap **"Save"**
 
-In this example, the best start and end logits are `6.08` and `7.53` for the tokens `"the"` and `"fox"`, respectively.
-The sample finds the indices of the highest-value starting and ending logits by:
+### Viewing Flashcards
 
-1. Converting each output logit [`MLMultiArray`][mlMultiArray] into a `Double` array.
-2. Isolating the logits relevant to the document.
-3. Finding the indices, in each array, to the 20 logits with the highest values.
-4. Searching through the 20 x 20 or fewer combinations of logits for the best combination.
+#### By Document
 
-``` swift
-// Convert the logits MLMultiArrays to [Double].
-let startLogits = prediction.startLogits.doubleArray()
-let endLogits = prediction.endLogits.doubleArray()
+1. Open any document
+2. Scroll to **"Flashcards"** section
+3. See all flashcards for that document
 
-// Isolate the logits for the document.
-let startLogitsOfDoc = [Double](startLogits[range])
-let endLogitsOfDoc = [Double](endLogits[range])
+#### All Flashcards
 
-// Only keep the top 20 (out of the possible ~380) indices for faster searching.
-let topStartIndices = startLogitsOfDoc.indicesOfLargest(20)
-let topEndIndices = endLogitsOfDoc.indicesOfLargest(20)
+1. Tap **"Flashcards"** tab
+2. Browse all flashcards
+3. Filter by:
+   - All
+   - Needs Review
+   - Known
+   - By Document
 
-// Search for the highest valued logit pairing.
-let bestPair = findBestLogitPair(startLogits: startLogitsOfDoc,
-                                 bestStartIndices: topStartIndices,
-                                 endLogits: endLogitsOfDoc,
-                                 bestEndIndices: topEndIndices)
-```
+---
 
-[View in Source](x-source-tag://BestLogitIndices)
+## 📖 Reviewing Flashcards
 
-In this example, the indices of the best start and end logits are `8` and `11`, respectively.
-The answer substring, located between indices `8` and `11` of the original text, is `“the quick brown fox”`.
+Regular review is key to long-term retention!
 
-## Scale for larger documents
+### Start a Review Session
 
-The BERT model included in this sample can process up to 384 tokens, including the three overhead tokens—one "classification start" token and two separator tokens—leaving 381 tokens for your text and question, combined.
-For larger texts that exceed this limitation, consider using one of these techniques:
+1. Tap **"Flashcards"** tab
+2. Tap **"Start Review"**
+3. Or select a specific document's flashcards
 
-- Use a search mechanism to narrow down the relevant document text.
-- Break up the document text into sections, such as by paragraph, and make a prediction for each section.
+### During Review
 
-[prediction]:https://developer.apple.com/documentation/coreml/mlmodel/2880280-prediction
-[modelGallery]:https://developer.apple.com/machine-learning/models/
-[nltagger]:https://developer.apple.com/documentation/naturallanguage/nltagger
-[enumerateTags]:https://developer.apple.com/documentation/naturallanguage/nltagger/2976623-enumeratetags
-[tokenType]:https://developer.apple.com/documentation/naturallanguage/nltagscheme/2976614-tokentype
-[wordUnit]:https://developer.apple.com/documentation/naturallanguage/nltokenunit/word
-[mlMultiArray]:https://developer.apple.com/documentation/coreml/mlmultiarray
+1. **Read the question** (front of card)
+2. **Think of the answer**
+3. **Tap to flip** and see the answer
+4. Rate your knowledge:
+   - 😕 **"Don't Know"** - Will review again soon
+   - 🤔 **"Somewhat"** - Medium confidence
+   - ✅ **"Know Well"** - High confidence
+
+### Review Modes
+
+#### Quick Review
+- Reviews all flashcards once
+- Perfect for daily practice
+
+#### Spaced Repetition
+- Focuses on cards you don't know well
+- Optimizes learning efficiency
+- Based on your confidence ratings
+
+#### Study Mode
+- All flashcards in order
+- Great for comprehensive review
+
+### Tracking Review Progress
+
+After each session, see:
+- **Cards reviewed**: Total count
+- **Known**: Cards you know well ✅
+- **Needs practice**: Cards to review 📚
+- **Session time**: How long you studied
+- **Accuracy**: Your success rate
+
+---
+
+## 📊 Tracking Your Progress
+
+QuizMate helps you visualize your learning journey.
+
+### Dashboard Overview
+
+Tap **"Dashboard"** to see:
+
+#### Study Statistics
+- 📚 **Total Documents**: Documents you've added
+- ❓ **Questions Asked**: Total questions answered
+- 🎴 **Flashcards Created**: Your flashcard collection
+- 🔥 **Learning Streak**: Consecutive days studied
+- ⏱️ **Study Time**: Total time spent learning
+
+#### Recent Activity
+- Last documents viewed
+- Recent questions asked
+- Latest flashcards created
+- Review sessions completed
+
+#### Performance Metrics
+- **Accuracy Rate**: % of correctly answered questions
+- **Review Completion**: % of flashcards mastered
+- **Daily Goal Progress**: Your daily study target
+
+### Weekly Reports
+
+View your weekly progress:
+1. Tap **"Profile"** → **"Statistics"**
+2. See weekly breakdown:
+   - Documents added per day
+   - Questions asked per day
+   - Flashcards reviewed per day
+   - Study time per day
+
+### Setting Goals
+
+1. Tap **"Profile"** → **"Goals"**
+2. Set daily targets:
+   - Questions to ask: 10-50
+   - Flashcards to review: 20-100
+   - Study time: 15-120 minutes
+3. Track progress on Dashboard
+
+---
+
+## 🏆 Earning Badges
+
+Badges celebrate your achievements and motivate continued learning!
+
+### Available Badges
+
+#### 🎓 Beginner Badges
+
+**First Steps** 👣
+- Create your first document
+- **Reward**: Unlocked immediately
+
+**Curious Mind** 🤔
+- Ask your first question
+- **Reward**: Unlocked after 1 question
+
+**Flashcard Creator** 🎴
+- Create your first flashcard
+- **Reward**: Unlocked after 1 flashcard
+
+#### 📚 Progress Badges
+
+**Document Master** 📖
+- Add 10 documents
+- **Reward**: Bronze (10), Silver (25), Gold (50)
+
+**Question Expert** ❓
+- Ask 50 questions
+- **Reward**: Bronze (50), Silver (100), Gold (250)
+
+**Flashcard Pro** 🎯
+- Create 100 flashcards
+- **Reward**: Bronze (100), Silver (250), Gold (500)
+
+#### 🔥 Streak Badges
+
+**Consistent Learner** 📅
+- Study for 7 consecutive days
+- **Reward**: 7-day, 14-day, 30-day, 100-day streaks
+
+**Daily Dedication** ⭐
+- Meet daily goals for 30 days
+- **Reward**: Monthly achievement
+
+#### 🌟 Mastery Badges
+
+**Perfect Score** 💯
+- Get 100% accuracy in a review session
+- **Reward**: Rare achievement
+
+**Speed Reader** ⚡
+- Complete 50 flashcards in under 5 minutes
+- **Reward**: Efficiency master
+
+**Knowledge Vault** 🏛️
+- Master 500 flashcards
+- **Reward**: Ultimate achievement
+
+### Viewing Your Badges
+
+1. Tap **"Profile"** tab
+2. Scroll to **"Badges"** section
+3. See:
+   - **Earned badges** (colored)
+   - **Locked badges** (grayed out)
+   - **Progress** toward next badge
+
+### Sharing Achievements
+
+1. Tap on any earned badge
+2. Tap **"Share"**
+3. Share to social media or save image
+
+---
+
+## 🎨 Customizing Your Experience
+
+Make QuizMate truly yours!
+
+### Themes
+
+#### Light Theme (Default)
+- Clean, bright interface
+- Best for daytime study
+
+#### Dark Theme
+- Easy on the eyes
+- Perfect for night study
+- Reduces eye strain
+
+**To Change Theme:**
+1. Tap **"Profile"**
+2. Tap **"Appearance"**
+3. Select **Light** or **Dark**
+4. Theme changes instantly
+
+### Notifications
+
+Stay motivated with smart reminders:
+
+1. Tap **"Profile"** → **"Notifications"**
+2. Enable/disable:
+   - **Study Reminders**: Daily study prompts
+   - **Streak Alerts**: Don't break your streak!
+   - **Badge Notifications**: Celebrate achievements
+   - **Review Reminders**: Time to review flashcards
+
+### Study Preferences
+
+1. Tap **"Profile"** → **"Preferences"**
+2. Customize:
+   - **Auto-create flashcards**: From every question
+   - **Review order**: Random or sequential
+   - **Confidence levels**: 3 or 5 levels
+   - **Daily goal**: Set your targets
+
+### Profile Settings
+
+1. Tap **"Profile"**
+2. Edit:
+   - **Name**: Update your display name
+   - **Email**: Change email address
+   - **Password**: Update password
+   - **Profile Photo**: Add your picture
+
+---
+
+## 💡 Tips & Best Practices
+
+### Maximize Your Learning
+
+#### 1. **Organize Your Documents**
+- Use clear, descriptive titles
+- Group related materials together
+- Mark important documents as favorites
+- Review and update regularly
+
+#### 2. **Ask Better Questions**
+- Be specific and focused
+- Use complete sentences
+- One question at a time
+- Verify answers are in the document
+
+#### 3. **Create Quality Flashcards**
+- Keep questions concise
+- Write clear answers
+- One concept per card
+- Review and edit as needed
+
+#### 4. **Review Consistently**
+- Study daily, even if just 10 minutes
+- Use spaced repetition
+- Focus on weak areas
+- Track your progress
+
+#### 5. **Maintain Your Streak**
+- Set a daily reminder
+- Study at the same time each day
+- Even 5 minutes counts!
+- Don't break the chain 🔥
+
+### Study Techniques
+
+#### The Feynman Technique
+1. Ask a question in QuizMate
+2. Read the answer
+3. Explain it in your own words
+4. Create a flashcard
+5. Review until mastered
+
+#### Active Recall
+1. Create flashcards from questions
+2. Review without looking at answers
+3. Rate your confidence honestly
+4. Focus on cards you don't know
+
+#### Spaced Repetition
+1. Review new flashcards daily
+2. Known cards every 3 days
+3. Mastered cards weekly
+4. Let QuizMate optimize timing
+
+---
+
+## 🔧 Troubleshooting
+
+### Common Issues & Solutions
+
+#### "No Answer Found"
+
+**Problem**: QuizMate can't find an answer to your question.
+
+**Solutions**:
+- ✅ Ensure the answer is in the document
+- ✅ Rephrase your question
+- ✅ Check spelling and grammar
+- ✅ Make question more specific
+- ✅ Verify document content is complete
+
+#### "Low Confidence Answer"
+
+**Problem**: AI is uncertain about the answer.
+
+**Solutions**:
+- ✅ Review the answer carefully
+- ✅ Check the source context
+- ✅ Try rephrasing the question
+- ✅ Verify document quality
+- ✅ Add more context to document
+
+#### App Performance Issues
+
+**Problem**: App is slow or laggy.
+
+**Solutions**:
+- ✅ Close and restart the app
+- ✅ Update to latest version
+- ✅ Clear cache (Settings → Clear Cache)
+- ✅ Restart your device
+- ✅ Check available storage
+
+#### Sync Issues
+
+**Problem**: Data not syncing across devices.
+
+**Solutions**:
+- ✅ Check internet connection
+- ✅ Sign out and sign back in
+- ✅ Verify account credentials
+- ✅ Update app to latest version
+- ✅ Contact support if persists
+
+#### Flashcard Review Not Working
+
+**Problem**: Can't start review session.
+
+**Solutions**:
+- ✅ Ensure you have flashcards created
+- ✅ Check flashcard status (needs review)
+- ✅ Restart the app
+- ✅ Update to latest version
+
+---
+
+## 📞 Support & Feedback
+
+### Need Help?
+
+**Email Support**: support@quizmate.app
+**Response Time**: Within 24 hours
+
+### Feature Requests
+
+Have an idea? We'd love to hear it!
+- Email: feedback@quizmate.app
+- Include: Detailed description and use case
+
+### Report a Bug
+
+Found an issue?
+1. Note what you were doing
+2. Take a screenshot if possible
+3. Email: bugs@quizmate.app
+4. We'll investigate immediately
+
+---
+
+## 🎯 Quick Reference
+
+### Keyboard Shortcuts (macOS)
+
+| Action | Shortcut |
+|--------|----------|
+| New Document | `⌘N` |
+| Search | `⌘F` |
+| Ask Question | `⌘Q` |
+| Create Flashcard | `⌘K` |
+| Start Review | `⌘R` |
+| Settings | `⌘,` |
+
+### Gestures (iOS/iPadOS)
+
+| Action | Gesture |
+|--------|---------|
+| Delete Item | Swipe Left |
+| Mark Favorite | Swipe Right |
+| Flip Flashcard | Tap |
+| Next Card | Swipe Left |
+| Previous Card | Swipe Right |
+
+---
+
+## 🌟 Pro Tips from Power Users
+
+### Tip 1: Batch Processing
+"I add all my lecture notes at once, then spend 30 minutes asking questions and creating flashcards. Super efficient!" - Sarah, Medical Student
+
+### Tip 2: Morning Review
+"I review 20 flashcards every morning with coffee. My retention has improved dramatically!" - Mike, Law Student
+
+### Tip 3: Document Organization
+"I use prefixes like '[Bio]', '[Chem]', '[Math]' in document titles. Makes finding things so easy!" - Emma, Engineering Student
+
+### Tip 4: Question Templates
+"I keep a note with question templates: 'What is...?', 'How does...?', 'Why is...?' Helps me ask better questions!" - David, History Major
+
+### Tip 5: Weekly Review
+"Every Sunday, I review all my 'Needs Review' flashcards. Keeps everything fresh!" - Lisa, Business Student
+
+---
+
+## 📱 App Information
+
+**Version**: 1.0.0
+**Last Updated**: November 2025
+**Developer**: QuizMate Team
+**Privacy Policy**: www.quizmate.app/privacy
+**Terms of Service**: www.quizmate.app/terms
+
+---
+
+## 🎓 About BERT Technology
+
+QuizMate uses **BERT (Bidirectional Encoder Representations from Transformers)**, a state-of-the-art AI model developed by Google. This technology:
+
+- **Understands context** in both directions
+- **Extracts precise answers** from text
+- **Handles complex questions** accurately
+- **Learns from patterns** in language
+- **Works offline** after initial setup
+
+---
+
+## 🚀 What's Next?
+
+### Upcoming Features
+
+- 📊 **Advanced Analytics**: Detailed learning insights
+- 🤝 **Study Groups**: Collaborate with friends
+- 🎙️ **Voice Questions**: Ask questions by speaking
+- 📸 **Enhanced OCR**: Better text recognition
+- 🌍 **Multi-language**: Support for more languages
+- ☁️ **Cloud Sync**: Seamless device synchronization
+
+---
+
+## ✨ Final Words
+
+Thank you for choosing QuizMate as your study companion! We're committed to helping you learn more efficiently and achieve your academic goals.
+
+**Remember**:
+- 📚 Consistency beats intensity
+- 🎯 Quality over quantity
+- 🔥 Keep your streak alive
+- 🏆 Celebrate small wins
+- 💪 You've got this!
+
+---
+
+**Happy Learning! 🎓✨**
+
+*QuizMate - Your AI-Powered Study Companion*
+
+---
+
+## 📄 Document Version
+
+- **Version**: 1.0
+- **Last Updated**: November 26, 2025
+- **For App Version**: 1.0.0+
+
+---
+
+*For the latest updates and tips, visit: www.quizmate.app*
