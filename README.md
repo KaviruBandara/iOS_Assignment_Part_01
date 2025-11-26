@@ -1,5 +1,7 @@
 # 📚 QuizMate User Guide
 
+IMPORTANT - MUST UPLOAD THIS MODEL FILE - https://drive.google.com/drive/folders/1IRvnlAJtIq9Uw4ksS75Q5xNFo8uk46V6?usp=sharing .INTO - FindingAnswers/Model folder. ( I count get git to uplaod it because it is large in size) 
+
 **Your AI-Powered Study Companion**
 
 Welcome to QuizMate! This comprehensive guide will help you master every feature of your intelligent study assistant powered by BERT AI technology.
